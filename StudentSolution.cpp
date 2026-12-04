@@ -29,6 +29,11 @@ void solveProblems(WaterManager& manager)
             ctrl->closeGate("TO-3A");
             ctrl->setOpening("CHK-2", 0.50);
         }
+
+		//maybe print each step
+        std::cout<<"Step: " <<step <<std::endl;
+        manager.printNetworkReport();
+		
         //this moves the step forward
         manager.step();
     }
