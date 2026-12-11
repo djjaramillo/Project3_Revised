@@ -1,41 +1,60 @@
+
 #include "acequia_manager.h"
 #include "gate_controller.h"
 #include <iostream>
 
-
-
 void solveProblems(WaterManager& manager)
 {
-	GateController* ctrl = manager.getController();
+    GateController* ctrl = manager.getController();
+
     if (!ctrl) return;
 
-    while (!manager.allResidentsSatisfied() && manager.hasStepsRemaining()) 
+    while (!manager.allResidentsSatisfied() &&
+           manager.hasStepsRemaining())
     {
         int step = manager.getStepCount();
 
-        if (step < 15) 
+        // Open both check gates to allow water to flow
+        ctrl->openGate("CHK-1");
+        ctrl->openGate("CHK-2");
+
+        // Reach 1 residents
+        if (step < 16)
         {
-            // close check gate to allow pressure
-            ctrl->setOpening("CHK-1", 0.35);
-
-            // Open the resident turnouts 
-            ctrl->setOpening("TO-1A", 0.55);
-            ctrl->setOpening("TO-1B", 0.50);
-            ctrl->setOpening("TO-1C", 0.45);
-
-            // Keep downstream turnouts closed while pressure builds 
-            ctrl->closeGate("TO-2A");
-            ctrl->closeGate("TO-2B");
-            ctrl->closeGate("TO-3A");
-            ctrl->setOpening("CHK-2", 0.50);
+            ctrl->openGate("TO-1A");
+            ctrl->openGate("TO-1B");
+            ctrl->openGate("TO-1C");
+        }
+        else
+        {
+            ctrl->closeGate("TO-1A");
+            ctrl->closeGate("TO-1B");
+            ctrl->closeGate("TO-1C");
         }
 
-		//maybe print each step
-        std::cout<<"Step: " <<step <<std::endl;
+        // Reach 2 residents
+        if (step < 24)
+        {
+            ctrl->openGate("TO-2A");
+            ctrl->openGate("TO-2B");
+        }
+        else
+        {
+            ctrl->closeGate("TO-2A");
+            ctrl->closeGate("TO-2B");
+        }
+
+        // Reach 3 resident
+        ctrl->openGate("TO-3A");
+
+        // Display simulation information
+        std::cout << "Step: " << step << std::endl;
         manager.printNetworkReport();
-		
-        //this moves the step forward
+
+        // Move to the next simulation step
         manager.step();
     }
 }
+
+
 
